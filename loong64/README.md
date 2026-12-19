@@ -8,14 +8,25 @@ produced on a Loongson 3B6000 (Debian forky/sid, la64v1.0).
 - pnpm: 10.33.0
 - Bundler: electron-vite 4 / Vite 7.3.6 with native esbuild 0.27.2 and
   Rollup 4.57.1 loong64 bindings
+- libsql: 0.5.22 Node binding (Neon) built from source
+- sherpa-onnx: 1.13.8 (Node addon built from source) with Debian's
+  ONNX Runtime 1.23.2
 
 ## Artifacts
 
 | File | Size | SHA-256 |
 | --- | --- | --- |
-| `chatbox_1.25.1_loong64.deb` | 92,918,792 | `7c8f1151728d735b5d9f731696076ce5fff051eb69c80b020a572abb811e4c3c` |
-| `chatbox-linux-loong64-1.25.1.tar.gz` | 140,553,455 | `ad96bd104adf2941fa6a89c477b086a1bfc2cc291a392aa3bf9e3824ee10a93b` |
-| `chatbox-linux-loong64-1.25.1.tar.xz` | 93,282,676 | `f9303334de8b3bf558a2b1cac711361d75c9ad18b4b22a5a4592bfecd13c5100` |
+| `chatbox_1.25.1_loong64.deb` | 102,785,408 | `6dbff645c20dd06de06a2e31dae4fc67d403226b6512eb3353d4e76f103ee6cc` |
+| `chatbox-linux-loong64-1.25.1.tar.gz` | 155,572,743 | `4db0fd948406e4da7768ef5f568554e61257b0272010f8def8faad12691f9588` |
+| `chatbox-linux-loong64-1.25.1.tar.xz` | 103,125,896 | `ed2ac7ad3c7582e05dad5c99e4a4e4018d265da60f0353116e38471a0595b8c9` |
+
+## What works
+
+- Chat UI, sessions, providers, streaming, tools, MCP
+- Knowledge base (libsql local DB + vectors)
+- Large session attachments (chunked indexing / RAG)
+- Speech input (sherpa-onnx / Qwen3-ASR; the model is downloaded on first use)
+- Desktop integration: window, tray, desktop entry, icons, protocol handler
 
 ## Install
 
@@ -27,26 +38,23 @@ tar -xJf chatbox-linux-loong64-1.25.1.tar.xz
 ```
 
 The deb installs to `/opt/chatbox` with a `/usr/bin/chatbox` wrapper, desktop
-entry and hicolor icons. `chrome-sandbox` is installed setuid root; if you run
-the standalone archive and the sandbox complains, either run
+entry and hicolor icons. `chrome-sandbox` is installed setuid root; for the
+standalone archive, if the sandbox complains, either run
 `sudo chown root:root Chatbox/chrome-sandbox && sudo chmod 4755 Chatbox/chrome-sandbox`
 or start with `--no-sandbox`.
 
 ## Known limitations
 
-- **Knowledge base and session-attachment RAG are disabled**: `libsql` has no
-  loong64 native binding. The app logs `databaseOpen is not a function` and
-  continues; normal chat works.
-- **Speech recognition (sherpa-onnx)** has no loong64 binary and is unavailable.
-- **`@napi-rs/canvas`** is unavailable (office/PDF attachment preview is
-  degraded); the app logs a warning and continues.
+- `@napi-rs/canvas` is intentionally absent. Chatbox only extracts PDF text and
+  installs `DOMMatrix`/`Path2D`/`ImageData` polyfills; the warning is cosmetic.
 - Built against Electron 35.4.0 although the app asks for `^35.7.5`; there is
   no 35.7.x loong64 build.
-- The package's `engines` requires Node 22.x; the build ran with Node 24.22.2
-  and `engine-strict=false`.
+- Built with Node 24.22.2 although `engines` asks for 22.x.
 - Tray icon needs a desktop environment with status-icon support.
 - `electron-updater` should not be used: official updates contain only
   x64/arm64 assets.
+- The first speech use downloads the Qwen3-ASR 0.6B int8 model (large); CPU
+  inference speed depends on the machine.
 
 ## Build
 

@@ -13,6 +13,10 @@ Produced on a Loongson 3B6000, Debian forky/sid (la64v1.0, glibc), 24 CPUs.
 | Rollup | 4.57.1 | npm `@rollup/rollup-linux-loong64-gnu` | native binding exists |
 | electron-vite | 4.0.1 | npm | main/preload/renderer build |
 | Vite | 7.3.6 | npm | renderer build |
+| libsql | 0.5.22 | `tursodatabase/libsql-js` | knowledge base / attachment RAG |
+| sherpa-onnx | 1.13.8 | `k2-fsa/sherpa-onnx` | speech recognition |
+| ONNX Runtime | 1.23.2 | Debian `libonnxruntime-dev` | sherpa backend |
+| cmake | 4.4.5 | Debian (extracted) | libsql SQLite3MC + sherpa |
 
 No source changes are needed for the JavaScript build: esbuild and Rollup both
 publish loong64 native packages. The only build-time changes are:
@@ -56,7 +60,9 @@ Step by step:
 ```sh
 ./scripts/00-fetch.sh        # chatbox v1.25.1, Electron 35.4.0, pnpm
 ./scripts/10-install-deps.sh # root + release/app (--ignore-scripts)
+./scripts/15-build-libsql.sh # libsql 0.5.22 Node binding
 ./scripts/20-patch-libsql.sh
+./scripts/16-build-sherpa.sh # sherpa-onnx + Node addon
 ./scripts/30-build.sh        # electron-vite build
 ./scripts/40-assemble.sh     # Electron + resources/app + assets
 ./scripts/50-package.sh      # deb, tar.gz, tar.xz
@@ -83,6 +89,52 @@ wrapper in `$PREFIX/bin/pnpm` also goes through it, so the recursive
   electron-builder's `beforePack` `npm ci --omit=dev`.
 - esbuild's loong64 binary and Rollup's loong64 binding are installed as
   optional dependencies; no manual native build is needed.
+
+## libsql 0.5.22
+
+`libsql` has no loong64 npm package. `scripts/15-build-libsql.sh` builds the
+official Neon binding from `tursodatabase/libsql-js` v0.5.22:
+
+- `libsql-ffi`'s bundled SQLite3MultipleCiphers adds `-msse4.2 -maes` on every
+  non-ARM Linux; the script adds `loongarch64` to the exclusion list before
+  `cargo build --release`;
+- SQLite3MC needs cmake. If the system has none, extract Debian's
+  `cmake`, `cmake-data`, `librhash1` and `libjsoncpp26` into
+  `$PREFIX/toolchain/cmake` and the script will use it;
+- the result (`liblibsql_js.so`, 9 MB) is installed as
+  `release/app/node_modules/@libsql/linux-loong64-gnu/index.node`
+  with a two-line `package.json`.
+
+`scripts/20-patch-libsql.sh` is still needed: `@neon-rs/load`'s
+`currentTarget()` throws for loong64 before the npm package is looked up.
+The patch wraps it with `linux-loong64-gnu` and keeps the upstream
+missing-target fallback.
+
+Verified with `@libsql/client`: create table/insert/select, and the app
+initializes `chatbox_kb.db`, `chatbox_session_rag.db` and
+`chatbox_session_rag_vectors.db`.
+
+## sherpa-onnx 1.13.8
+
+The app pins `sherpa-onnx-node 1.13.8`. `scripts/16-build-sherpa.sh`:
+
+- uses Debian's ONNX Runtime 1.23.2 headers/libs
+  (`SHERPA_ONNX_USE_PRE_INSTALLED_ONNXRUNTIME_IF_AVAILABLE=ON` plus
+  `SHERPA_ONNXRUNTIME_INCLUDE_DIR`/`LIB_DIR`), avoiding an x86/arm-only
+  prebuilt download or a full ONNX Runtime build;
+- builds the C++ core with `BUILD_SHARED_LIBS=ON` (TTS/espeak, C API; no
+  Python/tests/binaries), then the `scripts/node-addon-api` addon with
+  `cmake-js`;
+- the addon CMakeLists normally runs `node -p require('node-addon-api')`;
+  on this Debian node that needs the namespace wrapper, so the script replaces
+  it with the installed path;
+- installs `sherpa-onnx.node` plus `libsherpa-onnx-c-api.so`,
+  `libonnxruntime.so.1.23.2` and Debian's `libonnx.so.1` under
+  `release/app/node_modules/sherpa-onnx-linux-loong64/` (the addon uses
+  `$ORIGIN` rpath, and its loader looks for `sherpa-onnx-linux-<arch>`).
+
+The model itself (Qwen3-ASR 0.6B int8) is downloaded by the app on first use
+from ModelScope; it is not part of the package.
 
 ## Assembly and packaging
 
@@ -124,6 +176,9 @@ owner 0 and the same mode.
   bundled `index.html`, i.e. the renderer loaded.
 - The deb was extracted with `dpkg-deb -x` and the binary at
   `/opt/chatbox/chatbox` was started the same way; same result.
-- Expected degraded logs (not fatal):
-  `databaseOpen is not a function` (libsql), missing `@napi-rs/canvas`,
-  missing sherpa binaries.
+- Knowledge base and session-attachment RAG initialize and create their
+  databases (no `databaseOpen is not a function`).
+- `require('sherpa-onnx-node')` loads the addon and reports version 1.13.8;
+  `OfflineRecognizer`/`Vad`/... are exported.
+- The only remaining warning is pdfjs's optional `@napi-rs/canvas` probe,
+  which Chatbox deliberately polyfills.

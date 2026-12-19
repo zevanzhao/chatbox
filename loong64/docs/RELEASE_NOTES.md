@@ -8,8 +8,10 @@ Included
 --------
 - Chatbox 1.25.1 (upstream tag v1.25.1)
 - Electron 35.4.0 loong64 runtime
-- Desktop entry, hicolor icons and a `/usr/bin/chatbox` wrapper in the deb
-- Standalone archive with the same Electron + `resources/app` layout
+- libsql 0.5.22 native binding (knowledge base and session-attachment RAG)
+- sherpa-onnx 1.13.8 Node addon with ONNX Runtime 1.23.2 (speech input)
+- Desktop entry, hicolor icons and a /usr/bin/chatbox wrapper in the deb
+- Standalone archive with the same Electron + resources/app layout
 
 Assets
 ------
@@ -20,9 +22,9 @@ Assets
 
 SHA-256
 -------
-  7c8f1151728d735b5d9f731696076ce5fff051eb69c80b020a572abb811e4c3c  chatbox_1.25.1_loong64.deb
-  ad96bd104adf2941fa6a89c477b086a1bfc2cc291a392aa3bf9e3824ee10a93b  chatbox-linux-loong64-1.25.1.tar.gz
-  f9303334de8b3bf558a2b1cac711361d75c9ad18b4b22a5a4592bfecd13c5100  chatbox-linux-loong64-1.25.1.tar.xz
+  6dbff645c20dd06de06a2e31dae4fc67d403226b6512eb3353d4e76f103ee6cc  chatbox_1.25.1_loong64.deb
+  4db0fd948406e4da7768ef5f568554e61257b0272010f8def8faad12691f9588  chatbox-linux-loong64-1.25.1.tar.gz
+  ed2ac7ad3c7582e05dad5c99e4a4e4018d265da60f0353116e38471a0595b8c9  chatbox-linux-loong64-1.25.1.tar.xz
 
 Install
 -------
@@ -41,23 +43,23 @@ Verified
 --------
 - App starts under Xvfb, creates the window and tray, runs storage migrations
 - Renderer loads (CDP reports the Chatbox page and the bundled index.html)
+- libsql: create table / insert / select works; knowledge base and session
+  attachment RAG initialize and create their databases
+- sherpa-onnx addon loads and reports version 1.13.8
 - The deb was extracted with dpkg-deb -x and starts the same way
-- Build: electron-vite 4 / Vite 7.3.6 with native esbuild 0.27.2 and
-  Rollup 4.57.1 loong64 bindings
 
 Known limitations
 -----------------
-- Knowledge base and session-attachment RAG are disabled: libsql has no
-  loong64 native binding. The app logs "databaseOpen is not a function" and
-  continues; normal chat works.
-- Speech recognition (sherpa-onnx) is unavailable (no loong64 binary).
-- @napi-rs/canvas is unavailable; office/PDF attachment preview is degraded
-  (warning only).
+- @napi-rs/canvas is intentionally absent. Chatbox only extracts PDF text and
+  installs DOMMatrix/Path2D/ImageData polyfills; the startup warning is
+  cosmetic.
 - Built against Electron 35.4.0 while the app asks for ^35.7.5 (no 35.7.x
   loong64 build).
 - Built with Node 24.22.2 while package.json engines asks for 22.x
   (engine-strict=false).
 - Tray icon needs a desktop environment with status-icon support.
+- The first speech use downloads the Qwen3-ASR 0.6B int8 model from
+  ModelScope; it is not bundled. CPU inference speed depends on the machine.
 - Do not use electron-updater: official releases only contain x64/arm64
   assets.
 

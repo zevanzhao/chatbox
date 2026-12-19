@@ -7,35 +7,52 @@ Built on 2026-12-19 on a Loongson 3B6000:
 - Node 24.22.2, pnpm 10.33.0
 - electron-vite 4.0.1 / Vite 7.3.6
 - esbuild 0.27.2 and Rollup 4.57.1 with native loong64 binaries
+- libsql 0.5.22 Node binding (Neon) built from source
+- sherpa-onnx 1.13.8 Node addon + Debian ONNX Runtime 1.23.2
 
 ## Verification
 
 | Check | Result |
 | --- | --- |
-| Renderer build | `release/app/dist/{main,preload,renderer}` built; renderer 1m32s |
+| Renderer build | `release/app/dist/{main,preload,renderer}` built |
 | Electron runtime | `electron --version` → `v35.4.0` |
-| App start under Xvfb | window created, tray created, `initializeApp`, storage migrations |
-| Renderer loaded | CDP page `Chatbox Web App: AI Chat Online with GPT, Claude & More`, `file://.../renderer/index.html` |
-| deb layout | `/opt/chatbox`, `/usr/bin/chatbox`, desktop entry, hicolor icons |
+| App start under Xvfb | window, tray, `initializeApp`, storage migrations |
+| Renderer loaded | CDP page `Chatbox Web App: AI Chat Online with GPT, Claude & More` |
+| libsql standalone | `create table` / `insert` / `select` → row returned |
+| Knowledge base | `[KB] Database initialized`; `chatbox_kb.db` created |
+| Session attachment RAG | `Initialized successfully`; `chatbox_session_rag*.db` created |
+| sherpa-onnx addon | `require('sherpa-onnx-node')` loads; `version` = 1.13.8 |
+| deb layout | `/opt/chatbox`, `/usr/bin/chatbox`, desktop entry, icons |
 | `chrome-sandbox` | `-rwsr-xr-x root/root` (4755) in the deb |
-| deb-extracted app | starts under Xvfb with the same result |
-| Knowledge base / RAG | **degraded**: libsql has no loong64 binding (`databaseOpen is not a function`), app continues |
-| Speech (sherpa-onnx) | **unavailable** (no loong64 binary) |
-| `@napi-rs/canvas` | **unavailable** (warning only) |
+| deb-extracted app | starts under Xvfb; KB/RAG initialize; no fatal errors |
 
 ## Artifacts (SHA-256)
 
 ```
-7c8f1151728d735b5d9f731696076ce5fff051eb69c80b020a572abb811e4c3c  chatbox_1.25.1_loong64.deb                   (92918792 bytes)
-ad96bd104adf2941fa6a89c477b086a1bfc2cc291a392aa3bf9e3824ee10a93b  chatbox-linux-loong64-1.25.1.tar.gz          (140553455 bytes)
-f9303334de8b3bf558a2b1cac711361d75c9ad18b4b22a5a4592bfecd13c5100  chatbox-linux-loong64-1.25.1.tar.xz          (93282676 bytes)
+6dbff645c20dd06de06a2e31dae4fc67d403226b6512eb3353d4e76f103ee6cc  chatbox_1.25.1_loong64.deb                   (102785408 bytes)
+4db0fd948406e4da7768ef5f568554e61257b0272010f8def8faad12691f9588  chatbox-linux-loong64-1.25.1.tar.gz          (155572743 bytes)
+ed2ac7ad3c7582e05dad5c99e4a4e4018d265da60f0353116e38471a0595b8c9  chatbox-linux-loong64-1.25.1.tar.xz          (103125896 bytes)
 ```
 
-## Notes
+## How the two native modules are provided
 
-- There is no Electron 35.7.x loong64 build; 35.4.0 is used although the app
-  asks for `^35.7.5`.
-- The build uses Node 24 while `engines` asks for 22.x; `engine-strict=false`.
+- **libsql**: `libsql-js` v0.5.22 (Rust/Neon) built for loong64 after teaching
+  SQLite3MultipleCiphers's cmake not to add `-msse4.2 -maes`; installed as
+  `@libsql/linux-loong64-gnu`.
+- **sherpa-onnx**: v1.13.8 C++ core linked against Debian's ONNX Runtime
+  1.23.2, plus the `node-addon-api` addon; bundled with
+  `libsherpa-onnx-c-api.so`, `libonnxruntime.so.1.23` and `libonnx.so.1` under
+  `sherpa-onnx-linux-loong64/`.
+
+## Notes / limitations
+
+- `@napi-rs/canvas` remains absent on purpose: it is only pdfjs's optional
+  probe; Chatbox extracts PDF text with polyfills and does not render pages.
+- Electron 35.4.0 is used although the app asks for `^35.7.5`; there is no
+  35.7.x loong64 build.
+- Node 24 is used although `engines` asks for 22.x (`engine-strict=false`).
+- Speech downloads the Qwen3-ASR 0.6B int8 model on first use; CPU inference
+  speed depends on the machine.
 - electron-builder is not used (no loong64 `app-builder-bin`/fpm); packaging is
   done with `dpkg-deb` and `tar`.
 - `electron-updater` must not be used with official releases (no loong64

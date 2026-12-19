@@ -1,4 +1,4 @@
-# Chatbox 1.25.1 loong64
-7c8f1151728d735b5d9f731696076ce5fff051eb69c80b020a572abb811e4c3c  chatbox_1.25.1_loong64.deb
-ad96bd104adf2941fa6a89c477b086a1bfc2cc291a392aa3bf9e3824ee10a93b  chatbox-linux-loong64-1.25.1.tar.gz
-f9303334de8b3bf558a2b1cac711361d75c9ad18b4b22a5a4592bfecd13c5100  chatbox-linux-loong64-1.25.1.tar.xz
+# Chatbox 1.25.1 loong64 (libsql + sherpa-onnx enabled)
+6dbff645c20dd06de06a2e31dae4fc67d403226b6512eb3353d4e76f103ee6cc  chatbox_1.25.1_loong64.deb
+4db0fd948406e4da7768ef5f568554e61257b0272010f8def8faad12691f9588  chatbox-linux-loong64-1.25.1.tar.gz
+ed2ac7ad3c7582e05dad5c99e4a4e4018d265da60f0353116e38471a0595b8c9  chatbox-linux-loong64-1.25.1.tar.xz
