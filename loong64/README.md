@@ -16,9 +16,9 @@ produced on a Loongson 3B6000 (Debian forky/sid, la64v1.0).
 
 | File | Size | SHA-256 |
 | --- | --- | --- |
-| `chatbox_1.25.1_loong64.deb` | 102,785,408 | `6dbff645c20dd06de06a2e31dae4fc67d403226b6512eb3353d4e76f103ee6cc` |
-| `chatbox-linux-loong64-1.25.1.tar.gz` | 155,572,743 | `4db0fd948406e4da7768ef5f568554e61257b0272010f8def8faad12691f9588` |
-| `chatbox-linux-loong64-1.25.1.tar.xz` | 103,125,896 | `ed2ac7ad3c7582e05dad5c99e4a4e4018d265da60f0353116e38471a0595b8c9` |
+| `chatbox_1.25.1_loong64.deb` | 109,380,556 | `66a9b69ca392bdb79a550f9cd7ae5012d077bb8f398a826571289db066daaee2` |
+| `chatbox-linux-loong64-1.25.1.tar.gz` | 165,207,514 | `51587718a7fbc3cea6a013d93db3b374cdd28ba3c885fd50dda1a5350e83e840` |
+| `chatbox-linux-loong64-1.25.1.tar.xz` | 109,436,924 | `f0016835a6d7277403f53a206769a3f4647d2aff3122c6d48a6cde11b184c543` |
 
 ## What works
 
@@ -55,6 +55,11 @@ or start with `--no-sandbox`.
   x64/arm64 assets.
 - The first speech use downloads the Qwen3-ASR 0.6B int8 model (large); CPU
   inference speed depends on the machine.
+
+## Troubleshooting
+
+GPU/GBM problems on a specific machine (do not change the package default):
+[docs/GPU-TROUBLESHOOTING.md](docs/GPU-TROUBLESHOOTING.md).
 
 ## Build
 

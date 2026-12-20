@@ -29,9 +29,9 @@ Built on 2026-12-19 on a Loongson 3B6000:
 ## Artifacts (SHA-256)
 
 ```
-6dbff645c20dd06de06a2e31dae4fc67d403226b6512eb3353d4e76f103ee6cc  chatbox_1.25.1_loong64.deb                   (102785408 bytes)
-4db0fd948406e4da7768ef5f568554e61257b0272010f8def8faad12691f9588  chatbox-linux-loong64-1.25.1.tar.gz          (155572743 bytes)
-ed2ac7ad3c7582e05dad5c99e4a4e4018d265da60f0353116e38471a0595b8c9  chatbox-linux-loong64-1.25.1.tar.xz          (103125896 bytes)
+66a9b69ca392bdb79a550f9cd7ae5012d077bb8f398a826571289db066daaee2  chatbox_1.25.1_loong64.deb                   (109380556 bytes)
+51587718a7fbc3cea6a013d93db3b374cdd28ba3c885fd50dda1a5350e83e840  chatbox-linux-loong64-1.25.1.tar.gz          (165207514 bytes)
+f0016835a6d7277403f53a206769a3f4647d2aff3122c6d48a6cde11b184c543  chatbox-linux-loong64-1.25.1.tar.xz          (109436924 bytes)
 ```
 
 ## How the two native modules are provided
