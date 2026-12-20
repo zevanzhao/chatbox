@@ -56,6 +56,12 @@ Or use the helper:
 `disable-gpu` sets `CHATBOX_DISABLE_GPU=1`, which turns off hardware
 acceleration completely for that user. It is a fallback, not the default.
 
+Observed on the Lenovo/Loongson laptop with the 7A2000 display controller
+(`0014:7a36`, driver `loonggpu-dc`): `--disable-gpu-compositing` restored the
+sidebar but the main pane stayed white and the GBM errors continued.
+`CHATBOX_DISABLE_GPU=1` produced a fully rendered window and zero GBM errors.
+For that machine, use `disable-gpu`.
+
 ## Diagnostics
 
 Run these on the affected machine:
